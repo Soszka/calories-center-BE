@@ -1,0 +1,24 @@
+// The bundler includes just these Lucide assets. Icons inherit the surrounding text colour.
+.cc-icon {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: var(--icon-size, 20px);
+  height: var(--icon-size, 20px);
+  background: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  vertical-align: middle;
+}
+@each $icon in house, database, calendar-days, chart-no-axes-column-increasing, settings, utensils, flame,
+  scale, target, activity, bed-double, chevron-left, chevron-right, chevron-down, circle-check, circle-help,
+  circle-alert, loader-circle, x, menu, plus, search, sliders-horizontal, arrow-up-down, ellipsis-vertical,
+  globe, lock-keyhole, chef-hat, 'wheat', milk, beef, apple, carrot, bean, nut, droplet, croissant, layers,
+  soup, pizza, salad, cooking-pot, pencil, archive, archive-restore, trash-2, eye, copy, lock-open, sunrise,
+  moon, download, weight, trending-up, goal, user-round, ruler, calendar, shield-check, mail, key-round,
+  log-out, link, heart, history, calculator, biceps-flexed, chart-column
+{
+  .icon-#{$icon} {
+    mask-image: url('lucide-static/icons/#{$icon}.svg');
+  }
+}

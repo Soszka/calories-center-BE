@@ -1,0 +1,86 @@
+<cc-modal
+  [title]="meal() ? 'Edit meal' : 'Add meal'"
+  icon="utensils"
+  description="Choose foods from your library and enter the amount eaten."
+  (dismiss)="closed.emit()"
+>
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <label class="field"
+      >Meal name<input
+        autofocus
+        list="meal-names"
+        formControlName="name"
+        placeholder="e.g. Breakfast"
+        maxlength="120"
+    /></label>
+    <datalist id="meal-names">
+      <option>Breakfast</option>
+      <option>Lunch</option>
+      <option>Dinner</option>
+      <option>Snack</option>
+    </datalist>
+    <div class="mode">
+      <button
+        class="btn small"
+        [class.soft]="kind() === 'product'"
+        [attr.aria-pressed]="kind() === 'product'"
+        type="button"
+        (click)="kind.set('product')"
+      >
+        Products
+      </button>
+      <button
+        class="btn small"
+        [class.soft]="kind() === 'recipe'"
+        [attr.aria-pressed]="kind() === 'recipe'"
+        type="button"
+        (click)="kind.set('recipe')"
+      >
+        Recipes
+      </button>
+    </div>
+    <cc-food-picker [kind]="kind()" (picked)="add($event)" />
+    <div formArrayName="entries">
+      @for (row of entries.controls; track row; let i = $index) {
+        <div class="entry" [formGroupName]="i">
+          <div>
+            <strong>{{ row.controls.entry.value.name }}</strong>
+            <small
+              >{{ fmt(row.controls.entry.value.unitNutrition.kcal) }} kcal /
+              {{ row.controls.entry.value.kind === 'product' ? '100 g' : 'serving' }}</small
+            >
+          </div>
+          <label
+            >{{ row.controls.entry.value.kind === 'product' ? 'Grams' : 'Servings'
+            }}<input
+              type="number"
+              step="any"
+              min="0"
+              formControlName="quantity"
+              [attr.aria-label]="'Amount of ' + row.controls.entry.value.name"
+          /></label>
+          <button
+            type="button"
+            class="icon-btn"
+            [attr.aria-label]="'Remove ' + row.controls.entry.value.name"
+            (click)="remove(i)"
+          >
+            <cc-icon name="trash-2" [size]="17" />
+          </button>
+        </div>
+      }
+    </div>
+    @if (form.invalid && form.touched) {
+      <p class="form-error">
+        Name the meal and add at least one entry. Each amount must be greater than zero.
+      </p>
+    }
+    <div class="total">
+      <span>Meal total</span><strong>{{ fmt(total().kcal) }} kcal</strong>
+    </div>
+    <footer class="dialog-actions">
+      <button type="button" class="btn" (click)="closed.emit()">Cancel</button
+      ><button class="btn primary" [disabled]="form.invalid || feedback.busy()">Save meal</button>
+    </footer>
+  </form>
+</cc-modal>

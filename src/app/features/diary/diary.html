@@ -1,0 +1,111 @@
+<header class="page-head">
+  <div>
+    <h1>Diary</h1>
+    <p>Log your meals and track your daily intake.</p>
+  </div>
+  <cc-date-picker [date]="service.selected.date()" (selected)="service.selected.select($event)" />
+</header>
+@if (service.view().value; as vm) {
+  <div class="stack">
+    <section class="card panel intake">
+      <div class="row-between">
+        <div class="intake-value">
+          {{ fmt(vm.intake.kcal) }} <small>kcal</small>
+          <span>/ {{ vm.goal ? fmt(vm.goal.kcal) + ' kcal' : 'No goal set' }}</span>
+        </div>
+        <span [class]="'badge ' + (vm.day.status === 'Open' ? 'green' : 'neutral')"
+          ><cc-icon [name]="vm.day.status === 'Open' ? 'lock-open' : 'lock-keyhole'" [size]="14" />{{
+            vm.day.status
+          }}</span
+        >
+      </div>
+      <div class="progress-row">
+        <cc-meter [value]="percent(vm.intake.kcal, vm.goal?.kcal)" label="Daily calorie goal" /><b>{{
+          vm.goal ? percent(vm.intake.kcal, vm.goal.kcal) + '%' : '—'
+        }}</b>
+      </div>
+    </section>
+    <div class="diary-grid">
+      <section class="card panel">
+        <div class="panel-head">
+          <h2>
+            Meals <span class="muted">({{ vm.meals.length }})</span>
+          </h2>
+          <button
+            class="btn primary"
+            [disabled]="vm.day.status === 'Closed'"
+            (click)="editing.set({ date: vm.day.date, meal: null })"
+          >
+            <cc-icon name="plus" [size]="18" />Add meal
+          </button>
+        </div>
+        @for (meal of vm.meals; track meal.id) {
+          <div class="meal">
+            <button
+              class="meal-heading"
+              [attr.aria-expanded]="expanded() === meal.id"
+              (click)="expanded.set(expanded() === meal.id ? '' : meal.id)"
+            >
+              <span [class]="'icon-tile ' + mealIcon(meal.name)[1]"
+                ><cc-icon [name]="mealIcon(meal.name)[0]" [size]="23"
+              /></span>
+              <strong>{{ meal.name }}</strong><b>{{ fmt(meal.total.kcal) }} <small>kcal</small></b
+              ><cc-icon [name]="expanded() === meal.id ? 'chevron-down' : 'chevron-right'" [size]="18" />
+            </button>
+            @if (expanded() === meal.id) {
+              <div class="meal-detail">
+                @for (entry of meal.entries; track entry.id) {
+                  <div class="food-line">
+                    <span
+                      >{{ entry.name
+                      }}<small
+                        >{{ fmt(entry.quantity, 2) }} {{ entry.kind === 'product' ? 'g' : 'servings' }}</small
+                      ></span
+                    ><b>{{ fmt(entryTotal(entry).kcal) }} kcal</b>
+                  </div>
+                }
+                @if (vm.day.status === 'Open') {
+                  <div class="actions">
+                    <button class="btn small" (click)="editing.set({ date: vm.day.date, meal: meal })">
+                      <cc-icon name="pencil" [size]="14" />Edit meal
+                    </button>
+                    <button class="btn small danger" (click)="remove(vm.day.date, meal)">
+                      <cc-icon name="trash-2" [size]="14" />Delete meal
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        } @empty {
+          <div class="empty">No meals recorded for this day.</div>
+        }
+      </section>
+      <section class="card panel day-actions">
+        <div class="panel-head"><h2>Day actions</h2></div>
+        <button class="btn" [disabled]="vm.day.status === 'Closed'" (click)="copy(vm.day)">
+          <cc-icon name="copy" />Copy previous day
+        </button>
+        <button class="btn" (click)="energyDay.set(vm.day)">
+          <cc-icon name="flame" />Update burned calories
+        </button>
+        <button class="btn" (click)="toggleDay(vm.day)">
+          <cc-icon [name]="vm.day.status === 'Open' ? 'circle-check' : 'lock-open'" />{{
+            vm.day.status === 'Open' ? 'Close day' : 'Reopen day'
+          }}
+        </button>
+        @if (vm.day.status === 'Closed') {
+          <p class="help">Reopen this day to edit its meals.</p>
+        }
+      </section>
+    </div>
+  </div>
+} @else {
+  <cc-page-state [error]="service.view().error" />
+}
+@if (editing(); as d) {
+  <cc-meal-editor [date]="d.date" [meal]="d.meal" (closed)="editing.set(null)" />
+}
+@if (energyDay(); as d) {
+  <cc-energy-editor [day]="d" (closed)="energyDay.set(null)" />
+}

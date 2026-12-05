@@ -1,0 +1,126 @@
+<header class="page-head">
+  <div>
+    <h1>Form &amp; Analytics</h1>
+    <p>Track your progress, weight and calorie balance.</p>
+  </div>
+  <div class="actions">
+    <label class="period"
+      ><cc-icon name="calendar-days" [size]="17" /><select
+        aria-label="Analysis period"
+        #range
+        (change)="service.range.set(ranges[range.selectedIndex].value)"
+      >
+        @for (r of ranges; track r.value) {
+          <option [selected]="service.range() === r.value">{{ r.label }}</option>
+        }
+      </select></label
+    >
+    <button class="btn" (click)="dialog.set({ kind: 'report' })">
+      <cc-icon name="download" [size]="17" />Export report
+    </button>
+  </div>
+</header>
+@if (service.view().value; as vm) {
+  <div class="stack">
+    <div class="stats-grid">
+      <cc-metric label="Current weight" icon="weight" [value]="fmt(vm.current?.kg, 2)" unit="kg" />
+      <cc-metric
+        [label]="service.range() === 'all' ? 'Change (all time)' : 'Change (' + service.range() + 'D)'"
+        icon="activity"
+        tone="green"
+        [value]="signed(vm.change, 2)"
+        unit="kg"
+      />
+      <cc-metric
+        label="Pace"
+        icon="trending-up"
+        tone="blue"
+        [value]="signed(vm.trend ? vm.trend.dailySlope * 7 : null, 2)"
+        unit="kg/week"
+      />
+      <cc-metric
+        label="Goal"
+        icon="target"
+        [value]="fmt(vm.goal?.targetKg, 1)"
+        unit="kg"
+        [note]="vm.goal ? 'by ' + date(vm.goal.targetDate) : ''"
+      />
+    </div>
+    <div class="analysis-grid">
+      <section class="card panel">
+        <div class="panel-head">
+          <h2>Weight Trend</h2>
+          <div class="chart-legend">
+            <span><i></i>Weight</span>
+            @if (vm.trend) {
+              <span><i></i>Trend</span>
+            }
+          </div>
+        </div>
+        <cc-weight-chart [weights]="vm.history" [trend]="vm.trend" />
+        @if (vm.history.length && !vm.trend) {
+          <p class="help">A trend needs three measurements in this period.</p>
+        }
+      </section>
+      <div class="stack">
+        <section class="card panel">
+          <div class="panel-head">
+            <h2 class="icon-heading"><cc-icon name="goal" />Goal progress</h2>
+            <b class="accent">{{ vm.progress === null ? '—' : fmt(vm.progress) + '%' }}</b>
+          </div>
+          <cc-meter [value]="vm.progress" label="Weight goal progress" />
+          <div class="forecast">
+            <span>Estimated goal date</span
+            ><strong>{{ vm.estimate ? date(vm.estimate) : 'Unavailable' }}</strong>
+          </div>
+          @if (!vm.estimate) {
+            <p class="help">A forecast needs a weight trend moving toward your goal.</p>
+          }
+        </section>
+        <section class="card panel">
+          <div class="panel-head">
+            <h2 class="icon-heading"><cc-icon name="chart-column" />Weekly statistics</h2>
+            <select
+              class="week-select"
+              aria-label="Statistics period"
+              #weeks
+              (change)="service.weeks.set(weeks.value === '1' ? 1 : 4)"
+            >
+              <option value="1" [selected]="service.weeks() === 1">Last week</option>
+              <option value="4" [selected]="service.weeks() === 4">Last 4 weeks</option>
+            </select>
+          </div>
+          <div class="averages">
+            <div>
+              <span>Avg. daily intake</span><strong>{{ fmt(vm.stats?.intake) }} <small>kcal</small></strong>
+            </div>
+            <div>
+              <span>Avg. daily balance</span
+              ><strong>{{ signed(vm.stats?.balance) }} <small>kcal</small></strong>
+            </div>
+          </div>
+          <p class="help stat-note">
+            {{
+              vm.stats
+                ? 'Based on ' + vm.stats.count + ' closed days with energy records.'
+                : 'No complete days in this period.'
+            }}
+          </p>
+        </section>
+      </div>
+    </div>
+    <cc-weight-history [rows]="vm.history" (edit)="dialog.set({ kind: 'weight', item: $event })" />
+  </div>
+} @else {
+  <cc-page-state [error]="service.view().error" />
+}
+@if (dialog(); as d) {
+  @switch (d.kind) {
+    @case ('weight') {
+      <cc-weight-editor [weight]="d.item" (closed)="dialog.set(null)" />
+    }
+    @case ('report') {
+      <cc-report-editor [start]="service.view().value?.reportFrom ?? null" (closed)="dialog.set(null)" />
+    }
+  }
+}

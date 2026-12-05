@@ -1,0 +1,54 @@
+@if (chart(); as c) {
+  <div class="weight-chart" role="group" aria-label="Weight measurements and linear trend">
+    <span class="ylabel">Weight (kg)</span>
+    <div class="plot">
+      @for (tick of c.scale.ticks; track tick.value) {
+        <div class="hgrid" [style.top.%]="tick.y">
+          <span>{{ fmt(tick.value, 1) }}</span>
+        </div>
+      }
+      @for (point of c.labels; track point.id) {
+        <div class="vgrid" [style.left.%]="point.x">
+          <small>{{ short(point.date) }}</small>
+        </div>
+      }
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="weight-fill" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+            <stop offset="0%" stop-color="var(--accent-bright)" stop-opacity=".2" />
+            <stop offset="100%" stop-color="var(--accent-bright)" stop-opacity=".025" />
+          </linearGradient>
+        </defs>
+        <path [attr.d]="c.area" fill="url(#weight-fill)" />
+        @if (c.trendLine) {
+          <path [attr.d]="c.trendLine" class="trend-line" vector-effect="non-scaling-stroke" />
+        }
+        <path [attr.d]="c.path" class="weight-line" vector-effect="non-scaling-stroke" />
+      </svg>
+      @for (p of c.points; track p.id) {
+        <button
+          class="point"
+          [class.selected]="selected()?.id === p.id"
+          [style.left.%]="p.x"
+          [style.top.%]="p.y"
+          [attr.aria-label]="date(p.date) + ', ' + fmt(p.kg, 2) + ' kilograms'"
+          (pointerenter)="active.set(p.id)"
+          (focus)="active.set(p.id)"
+          (click)="active.set(p.id)"
+        ></button>
+      }
+      @if (selected(); as p) {
+        <span
+          class="point-label"
+          [class.first]="p.x < 14"
+          [class.last]="p.x > 86"
+          [style.left.%]="p.x"
+          [style.top.%]="p.y"
+          >{{ fmt(p.kg, 2) }} kg</span
+        >
+      }
+    </div>
+  </div>
+} @else {
+  <p class="empty">No weight measurements in this period.</p>
+}

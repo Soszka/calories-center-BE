@@ -1,0 +1,203 @@
+<header class="page-head">
+  <div>
+    <h1>Profile &amp; Settings</h1>
+    <p>Manage your profile, goals, calculations and application preferences.</p>
+  </div>
+</header>
+@if (service.view().value; as vm) {
+  <div class="profile-grid">
+    <div class="column">
+      <section class="card panel">
+        <div class="panel-head">
+          <h2 class="icon-heading"><cc-icon name="user-round" />Personal information</h2>
+          <button class="btn small" (click)="dialog.set('personal')">
+            <cc-icon name="pencil" [size]="15" />Edit profile
+          </button>
+        </div>
+        <div class="person">
+          <span class="avatar"><cc-icon name="user-round" [size]="40" /></span>
+          <div>
+            <h3>{{ vm.profile.name }}</h3>
+            <div class="personal-facts">
+              <span
+                ><cc-icon name="calendar" [size]="16" />{{ date(vm.profile.birthDate) }} ({{
+                  vm.age
+                }}
+                years)</span
+              >
+              <span>{{ vm.profile.sex }}</span><span
+                ><cc-icon name="ruler" [size]="16" />{{ fmt(vm.profile.heightCm, 1) }} cm</span
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="card panel">
+        <div class="panel-head">
+          <h2 class="icon-heading"><cc-icon name="target" />Goals</h2>
+          <button class="btn small" (click)="dialog.set('goals')">
+            <cc-icon name="pencil" [size]="15" />Edit goals
+          </button>
+        </div>
+        @if (vm.goal; as g) {
+          <div class="setting-row">
+            <span><cc-icon name="flame" />Daily calorie goal</span><strong>{{ fmt(g.kcal) }} kcal</strong>
+          </div>
+          <div class="setting-row">
+            <span><cc-icon name="weight" />Target weight</span><strong>{{ fmt(g.targetKg, 1) }} kg</strong>
+          </div>
+          <div class="setting-row">
+            <span><cc-icon name="calendar-days" />Target date</span><strong>{{ date(g.targetDate) }}</strong>
+          </div>
+          <p class="macro-label">Macronutrient goals (daily)</p>
+          <div class="macro-cards">
+            @for (m of macros; track m.key) {
+              <div>
+                <cc-icon [name]="m.icon" [size]="18" /><span>{{ m.name }}</span
+                ><strong>{{ fmt(g[m.key], 1) }} g</strong>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="empty">Set your first nutrition and weight goals.</p>
+        }
+        <button class="history-link" (click)="dialog.set('history')">
+          <cc-icon name="history" /><span
+            ><b>Goal history</b><small>View changes to calorie, weight and macro goals</small></span
+          ><cc-icon name="chevron-right" [size]="17" />
+        </button>
+      </section>
+    </div>
+    <div class="column">
+      <section class="card panel">
+        <div class="panel-head">
+          <h2 class="icon-heading"><cc-icon name="calculator" />Calorie calculator</h2>
+        </div>
+        <label class="calculator-field"
+          >Activity level<select [formControl]="activity">
+            @for (level of levels; track level) {
+              <option [value]="level">{{ level }}</option>
+            }
+          </select></label
+        >
+        <p class="help weight-source">
+          Latest weight <strong>{{ vm.latest ? fmt(vm.latest.kg, 1) + ' kg' : 'No measurement' }}</strong>
+        </p>
+        @if (vm.estimate; as est) {
+          <div class="calc-values">
+            <div>
+              <small>BMR</small><strong>{{ fmt(est.bmr) }} <span>kcal/day</span></strong>
+            </div>
+            <div>
+              <small>TDEE</small><strong>{{ fmt(est.tdee) }} <span>kcal/day</span></strong>
+            </div>
+          </div>
+        } @else {
+          <p class="help">Add a weight measurement in Form &amp; Analytics to calculate your estimate.</p>
+        }
+        <button class="btn primary block" [disabled]="!vm.latest || feedback.busy()" (click)="recalculate()">
+          <cc-icon name="calculator" [size]="17" />Recalculate
+        </button>
+      </section>
+      <section class="card panel security">
+        <div class="panel-head">
+          <h2 class="icon-heading"><cc-icon name="shield-check" />Account &amp; Security</h2>
+        </div>
+        <div class="setting-row">
+          <span><cc-icon name="mail" />Email</span><small>{{ vm.profile.email }}</small>
+        </div>
+        <div class="setting-row">
+          <span><cc-icon name="key-round" />Change password</span><small>Planned with Keycloak</small>
+        </div>
+        <div class="setting-row">
+          <span><cc-icon name="user-round" />Account role</span
+          ><strong class="badge purple">{{ vm.profile.role }}</strong>
+        </div>
+        <button class="signout" (click)="signOut()">
+          <cc-icon name="log-out" />Sign out<cc-icon name="chevron-right" [size]="16" />
+        </button>
+      </section>
+    </div>
+    <section class="card panel">
+      <div class="panel-head">
+        <h2 class="icon-heading"><cc-icon name="link" />Integrations</h2>
+      </div>
+      <div class="integration">
+        <span class="icon-tile red"><cc-icon name="heart" /></span
+        ><span><b>Apple Health / iOS Shortcuts</b><small>Not connected</small></span>
+        <button class="btn small" (click)="dialog.set('integration')">Configure</button>
+      </div>
+    </section>
+    <section class="card panel">
+      <div class="panel-head">
+        <h2 class="icon-heading"><cc-icon name="settings" />Preferences</h2>
+      </div>
+      <div class="setting-row last">
+        <span><cc-icon name="moon" />Dark mode</span>
+        <button
+          role="switch"
+          aria-label="Dark mode"
+          [attr.aria-checked]="!!session.state().value?.dark"
+          class="switch"
+          (click)="theme()"
+        >
+          <i></i>
+        </button>
+      </div>
+    </section>
+  </div>
+  @switch (dialog()) {
+    @case ('personal') {
+      <cc-personal-editor [profile]="vm.profile" (closed)="dialog.set(null)" />
+    }
+    @case ('goals') {
+      <cc-goal-editor [goal]="vm.goal" (closed)="dialog.set(null)" />
+    }
+    @case ('history') {
+      <cc-modal
+        title="Goal history"
+        icon="history"
+        description="Targets by effective date, newest first."
+        (dismiss)="dialog.set(null)"
+      >
+        <div class="goal-history">
+          @for (g of vm.history; track g.id) {
+            <article>
+              <h3>{{ date(g.effectiveFrom) }}</h3>
+              <strong>{{ fmt(g.kcal) }} kcal/day</strong>
+              <p>{{ fmt(g.targetKg, 1) }} kg by {{ date(g.targetDate) }}</p>
+              <small
+                >Protein {{ fmt(g.protein, 1) }} g · Carbs {{ fmt(g.carbs, 1) }} g · Fat
+                {{ fmt(g.fat, 1) }} g</small
+              >
+            </article>
+          } @empty {
+            <p>No goals have been recorded.</p>
+          }
+        </div>
+        <footer class="dialog-actions">
+          <button class="btn" (click)="dialog.set(null)">Close</button>
+        </footer></cc-modal
+      >
+    }
+    @case ('integration') {
+      <cc-modal
+        title="Apple Health / iOS Shortcuts"
+        icon="heart"
+        [narrow]="true"
+        (dismiss)="dialog.set(null)"
+      >
+        <span class="badge neutral">Not connected</span>
+        <p class="dialog-copy integration-note">
+          A future iOS Shortcut will send active calories, resting calories and optional weight measurements
+          to your Spring API. For now, enter burned calories in Diary and weight in Form &amp; Analytics.
+        </p>
+        <footer class="dialog-actions">
+          <button class="btn primary" (click)="dialog.set(null)">Done</button>
+        </footer></cc-modal
+      >
+    }
+  }
+} @else {
+  <cc-page-state [error]="service.view().error" />
+}

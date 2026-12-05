@@ -1,0 +1,85 @@
+<cc-modal
+  [title]="recipe() ? 'Edit recipe' : 'Add recipe'"
+  icon="chef-hat"
+  description="Create a recipe using products from your food base."
+  (dismiss)="closed.emit()"
+>
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="form-grid three">
+      <label class="field full"
+        >Recipe name<input autofocus formControlName="name" placeholder="e.g. Chicken bowl" maxlength="120"
+      /></label>
+      <label class="field"
+        >Category<select formControlName="category">
+          @for (c of categories; track c) {
+            <option [value]="c">{{ c }}</option>
+          }
+        </select></label
+      >
+      <label class="field"
+        >Visibility<select formControlName="visibility">
+          <option>Private</option>
+          <option>Public</option>
+        </select></label
+      >
+      <label class="field">Servings<input type="number" min="1" step="1" formControlName="servings" /></label>
+    </div>
+    <hr class="divider" />
+    <h3>Ingredients</h3>
+    <p class="help">Enter amounts for the whole recipe.</p>
+    <cc-food-picker [excluded]="excluded()" [publicOnly]="isPublic()" (picked)="add($event)" />
+    @if (ingredients.length) {
+      <div class="ingredient-head"><span>Product</span><span>Amount</span></div>
+      <div formArrayName="ingredients">
+        @for (row of ingredients.controls; track row; let i = $index) {
+          <div class="ingredient-row" [formGroupName]="i">
+            <strong>{{ row.controls.product.value.name }}</strong>
+            <label class="quantity"
+              ><input
+                type="number"
+                step="any"
+                min="0"
+                [attr.aria-label]="row.controls.product.value.name + ' grams'"
+                formControlName="grams"
+              /><span>g</span></label
+            >
+            <button
+              type="button"
+              class="icon-btn"
+              [attr.aria-label]="'Remove ' + row.controls.product.value.name"
+              (click)="ingredients.removeAt(i)"
+            >
+              <cc-icon name="trash-2" [size]="17" />
+            </button>
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="empty">Add your first ingredient to calculate nutrition.</p>
+    }
+    @if (privateIngredient()) {
+      <p class="form-error">Remove private ingredients or set the recipe to Private.</p>
+    }
+    @if (form.touched && form.invalid) {
+      <p class="form-error">
+        Enter a name, whole servings and at least one ingredient with a positive amount.
+      </p>
+    }
+    <div class="nutrition-strip">
+      @for (n of labels; track n.key) {
+        <div>
+          <span>{{ n.key === 'kcal' ? 'Per serving' : n.label }}</span>
+          <strong
+            >{{ fmt(nutrition()[n.key], n.key === 'kcal' ? 0 : 1) }} <small>{{ n.unit }}</small></strong
+          >
+        </div>
+      }
+    </div>
+    <footer class="dialog-actions">
+      <button class="btn" type="button" (click)="closed.emit()">Cancel</button>
+      <button class="btn primary" [disabled]="form.invalid || privateIngredient() || feedback.busy()">
+        Save recipe
+      </button>
+    </footer>
+  </form>
+</cc-modal>

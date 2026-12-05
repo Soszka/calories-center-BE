@@ -1,0 +1,80 @@
+@if (session.state().value; as settings) {
+  @if (settings.signedIn) {
+    <a class="skip" href="#main" (click)="$event.preventDefault(); mainContent.focus()">Skip to content</a>
+    <div class="mobile-bar">
+      <a class="brand" routerLink="/dashboard"
+        ><img src="favicon.svg" alt="" width="34" height="34" />Calories Center</a
+      >
+      <button
+        class="icon-btn"
+        aria-label="Toggle navigation"
+        aria-controls="sidebar"
+        [attr.aria-expanded]="navOpen()"
+        (click)="navOpen.set(!navOpen())"
+      >
+        <cc-icon [name]="navOpen() ? 'x' : 'menu'" />
+      </button>
+    </div>
+    @if (navOpen()) {
+      <button class="nav-overlay" aria-label="Close navigation" (click)="navOpen.set(false)"></button>
+    }
+    <aside id="sidebar" [class.open]="navOpen()" (keydown.escape)="navOpen.set(false)">
+      <a class="brand desktop-brand" routerLink="/dashboard" (click)="navOpen.set(false)"
+        ><img src="favicon.svg" alt="" width="39" height="39" />Calories Center</a
+      >
+      <nav aria-label="Main navigation">
+        @for (item of links; track item.path) {
+          <a
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            (click)="navOpen.set(false)"
+          >
+            <cc-icon [name]="item.icon" [size]="22" /><span>{{ item.label }}</span></a
+          >
+        }
+      </nav>
+      <div class="local-status"><span class="local-dot"></span> Local demo workspace</div>
+    </aside>
+    <main id="main" #mainContent tabindex="-1"><router-outlet /></main>
+  } @else {
+    <section class="welcome card">
+      <img src="favicon.svg" width="48" height="48" alt="" />
+      <h1>Calories Center</h1>
+      <p>Your local demo session has ended. Your diary and food library are saved in this browser.</p>
+      <button class="btn primary" (click)="feedback.run(session.update({ signedIn: true }), 'Welcome back.')">
+        Open demo workspace
+      </button>
+    </section>
+  }
+} @else if (session.state().error) {
+  <section class="welcome card">
+    <h1>Workspace unavailable</h1>
+    <p role="alert">{{ session.state().error }}</p>
+    <button class="btn" (click)="reset()">Reset local demo</button>
+  </section>
+} @else {
+  <cc-page-state />
+}
+@if (feedback.confirmation(); as action) {
+  <cc-modal
+    [title]="action.title"
+    icon="circle-help"
+    [narrow]="true"
+    (dismiss)="feedback.confirmation.set(null)"
+  >
+    <p class="dialog-copy">{{ action.text }}</p>
+    <footer class="dialog-actions">
+      <button class="btn" autofocus (click)="feedback.confirmation.set(null)">Cancel</button>
+      <button class="btn primary" (click)="feedback.accept()">{{ action.label }}</button>
+    </footer></cc-modal
+  >
+}
+@if (feedback.toast(); as toast) {
+  <div class="toast" [class.error]="toast.error" role="status">
+    <cc-icon [name]="toast.error ? 'circle-alert' : 'circle-check'" />{{ toast.text }}
+    <button class="icon-btn" aria-label="Dismiss message" (click)="feedback.toast.set(null)">
+      <cc-icon name="x" [size]="15" />
+    </button>
+  </div>
+}

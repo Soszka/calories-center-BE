@@ -1,0 +1,247 @@
+.profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.column > :last-child {
+  flex: 1;
+}
+.person,
+.personal-facts,
+.personal-facts span,
+.setting-row,
+.setting-row > span,
+.history-link,
+.integration,
+.signout,
+.calculator-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: clamp(58px, 5.5vw, 81px);
+  height: clamp(58px, 5.5vw, 81px);
+  border-radius: 20px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.person h3 {
+  font-size: 1.28rem;
+}
+.personal-facts {
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 0.79rem;
+}
+.personal-facts span {
+  gap: 5px;
+}
+.personal-facts span + span {
+  padding-left: 9px;
+  border-left: 1px solid var(--border);
+}
+.setting-row {
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+.setting-row > span cc-icon,
+.security cc-icon {
+  color: var(--accent);
+}
+.setting-row strong {
+  text-align: right;
+}
+.setting-row small {
+  color: var(--muted);
+  text-align: right;
+}
+.setting-row.last {
+  border: 0;
+}
+.macro-label {
+  margin: 14px 0 8px;
+  font-size: 0.85rem;
+}
+.macro-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+.macro-cards div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 6px;
+  align-items: center;
+  padding: 9px;
+  background: var(--accent-soft);
+  border-radius: 9px;
+}
+.macro-cards cc-icon {
+  color: var(--accent);
+}
+.macro-cards span {
+  font-size: 0.77rem;
+}
+.macro-cards strong {
+  grid-column: 2;
+  font-size: 1.12rem;
+}
+.history-link,
+.signout {
+  border: 0;
+  background: transparent;
+  text-align: left;
+  width: 100%;
+  padding: 10px 0 0;
+}
+.history-link {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.history-link > cc-icon:first-child {
+  color: var(--accent);
+}
+.history-link b,
+.history-link small,
+.integration b,
+.integration small {
+  display: block;
+}
+.history-link small,
+.integration small {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.history-link > :last-child,
+.signout > :last-child,
+.integration .btn {
+  margin-left: auto;
+}
+.calculator-field {
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+.calculator-field select {
+  width: 52%;
+}
+.weight-source {
+  margin-top: 9px;
+}
+.weight-source strong {
+  color: var(--ink-soft);
+}
+.calc-values {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 13px 0;
+}
+.calc-values div {
+  background: var(--accent-soft);
+  border-radius: 10px;
+  padding: 12px;
+}
+.calc-values small,
+.calc-values strong {
+  display: block;
+}
+.calc-values strong {
+  margin-top: 4px;
+  font-size: 1.4rem;
+  letter-spacing: -0.04em;
+}
+.calc-values span {
+  font-size: 0.77rem;
+  font-weight: 500;
+}
+.security .panel-head {
+  margin-bottom: 7px;
+}
+.signout,
+.signout cc-icon {
+  color: var(--red);
+}
+.integration {
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.integration b {
+  font-size: 0.87rem;
+}
+.integration-note {
+  margin-top: 12px;
+}
+.switch {
+  display: flex;
+  align-items: center;
+  width: 44px;
+  height: 25px;
+  padding: 2px;
+  border-radius: 15px;
+  border: 1px solid var(--muted);
+  background: var(--track);
+}
+.switch i {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.switch[aria-checked='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.switch[aria-checked='true'] i {
+  margin-left: auto;
+  background: white;
+}
+.goal-history article {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.goal-history h3 {
+  font-size: 0.95rem;
+  color: var(--accent);
+  margin-bottom: 5px;
+}
+.goal-history small {
+  color: var(--muted);
+}
+@media (min-width: 1200px) {
+  .setting-row,
+  .calculator-field,
+  .integration b {
+    font-size: 1rem;
+  }
+  .personal-facts,
+  .macro-label,
+  .weight-source {
+    font-size: 0.9rem;
+  }
+  .calc-values strong {
+    font-size: 1.65rem;
+  }
+}
+@media (max-width: 1000px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+  .column {
+    display: contents;
+  }
+}

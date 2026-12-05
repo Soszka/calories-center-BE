@@ -1,0 +1,68 @@
+h3 {
+  margin-bottom: 4px;
+}
+.help {
+  margin-bottom: 12px;
+}
+.ingredient-head,
+.ingredient-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px 32px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+}
+.ingredient-head {
+  margin-top: 12px;
+  background: var(--surface-tint);
+  color: var(--muted);
+  font-size: 0.79rem;
+  border-radius: 7px;
+}
+.ingredient-row {
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+.ingredient-row strong {
+  font-weight: 580;
+}
+.quantity {
+  position: relative;
+}
+.quantity input {
+  padding-right: 22px;
+  height: 34px;
+}
+.quantity span {
+  position: absolute;
+  right: 9px;
+  top: 7px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+.nutrition-strip {
+  display: grid;
+  grid-template-columns: 1.3fr repeat(3, 1fr);
+  gap: 8px;
+  background: var(--accent-soft);
+  padding: 15px;
+  border-radius: 11px;
+  margin-top: 17px;
+}
+.nutrition-strip span,
+.nutrition-strip strong {
+  display: block;
+}
+.nutrition-strip span {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+.nutrition-strip strong {
+  margin-top: 3px;
+  font-size: 1.12rem;
+  white-space: nowrap;
+}
+.nutrition-strip div:first-child strong {
+  color: var(--accent);
+}

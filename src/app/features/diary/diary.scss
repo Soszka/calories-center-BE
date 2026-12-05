@@ -1,0 +1,93 @@
+.intake-value {
+  font-size: clamp(2rem, 3vw, 2.9rem);
+  font-weight: 750;
+  letter-spacing: -0.05em;
+}
+.intake-value small {
+  font-size: 0.64em;
+}
+.intake-value span {
+  font-size: 0.49em;
+  font-weight: 550;
+  color: var(--muted);
+  letter-spacing: -0.02em;
+}
+.progress-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 18px;
+  margin-top: 12px;
+  color: var(--accent);
+}
+.progress-row b {
+  font-size: 1.18rem;
+}
+.diary-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(235px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.meal {
+  border-top: 1px solid var(--line);
+}
+.meal-heading {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  background: none;
+  border: 0;
+  text-align: left;
+}
+.meal-heading strong {
+  font-size: 1.05rem;
+}
+.meal-heading b {
+  font-weight: 620;
+}
+.meal-heading > cc-icon {
+  color: var(--muted);
+}
+.meal-detail {
+  margin: 0 0 14px clamp(4px, 3vw, 56px);
+}
+.food-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  font-size: 0.9rem;
+}
+.food-line small {
+  display: block;
+  color: var(--muted);
+}
+.food-line b {
+  font-weight: 520;
+}
+.meal-detail .actions {
+  margin-top: 10px;
+}
+.day-actions .btn {
+  width: 100%;
+  justify-content: flex-start;
+  margin-bottom: 8px;
+}
+.day-actions .btn cc-icon {
+  color: var(--accent);
+}
+.day-actions .btn:last-of-type {
+  margin-bottom: 0;
+}
+.day-actions .help {
+  margin-top: 10px;
+}
+@media (max-width: 930px) {
+  .diary-grid {
+    grid-template-columns: 1fr;
+  }
+}

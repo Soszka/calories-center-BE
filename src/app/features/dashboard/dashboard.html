@@ -1,0 +1,73 @@
+<header class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p>Your daily summary, progress and key insights.</p>
+  </div>
+  <div class="actions">
+    <span class="source" [title]="service.view().value?.energy?.updatedAt || 'No energy data for this day'">
+      <cc-icon name="database" [size]="16" />{{ energyLabel(service.view().value?.energy) }}</span
+    >
+    <cc-date-picker [date]="service.selected.date()" (selected)="service.selected.select($event)" />
+  </div>
+</header>
+@if (service.view().value; as vm) {
+  <div class="stack dashboard">
+    <div class="stats-grid">
+      <cc-metric label="Eaten" icon="utensils" [value]="fmt(vm.intake?.kcal)" unit="kcal" />
+      <cc-metric label="Burned" icon="flame" tone="orange" [value]="fmt(vm.burned)" unit="kcal" />
+      <cc-metric
+        label="Balance"
+        icon="scale"
+        tone="green"
+        [value]="signed(vm.balance)"
+        [valueClass]="vm.balance !== null && vm.balance < 0 ? 'positive' : ''"
+        unit="kcal"
+      />
+      <cc-metric label="Calorie Goal" icon="target" tone="blue" [value]="fmt(vm.goal?.kcal)" unit="kcal" />
+    </div>
+    <div class="middle">
+      <section class="card panel">
+        <div class="panel-head"><h2>Macros</h2></div>
+        <div class="macro-list">
+          @for (macro of macros; track macro.key) {
+            @let amount = vm.intake?.[macro.key]; @let goal = vm.goal?.[macro.key];
+            @let filled = percent(amount, goal);
+            <div class="macro">
+              <div class="macro-label">
+                <strong>{{ macro.name }}</strong><span>{{ fmt(amount, 1) }} g / {{ fmt(goal, 1) }} g</span>
+              </div>
+              <div class="macro-meter">
+                <cc-meter [label]="macro.name" [tone]="macro.tone" [value]="filled" /><b
+                  [class]="macro.tone"
+                  >{{ filled === null ? '—' : filled + '%' }}</b
+                >
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+      <section class="card panel energy-panel">
+        <div class="panel-head"><h2>Burned Calories</h2></div>
+        <div class="energy-row">
+          <span class="icon-tile purple"><cc-icon name="activity" [size]="23" /></span
+          ><strong>Active calories</strong><b>{{ fmt(vm.energy?.active) }} <small>kcal</small></b>
+        </div>
+        <div class="energy-row">
+          <span class="icon-tile purple"><cc-icon name="bed-double" [size]="23" /></span
+          ><strong>Resting calories</strong><b>{{ fmt(vm.energy?.resting) }} <small>kcal</small></b>
+        </div>
+      </section>
+    </div>
+    <section class="card panel chart-card">
+      <div class="panel-head">
+        <h2>7-day Calorie Balance</h2>
+        <div class="legend">
+          <span><i></i>Surplus</span><span><i></i>Deficit</span>
+        </div>
+      </div>
+      <cc-balance-chart [points]="vm.week" />
+    </section>
+  </div>
+} @else {
+  <cc-page-state [error]="service.view().error" />
+}

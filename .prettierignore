@@ -1,0 +1,8 @@
+node_modules
+dist
+.angular
+.idea
+.sites-runtime
+out-tsc
+coverage
+package-lock.json

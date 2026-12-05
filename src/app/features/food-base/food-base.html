@@ -1,0 +1,231 @@
+<header class="page-head">
+  <div>
+    <h1>Food Base</h1>
+    <p>Manage food products and recipes with full nutritional data.</p>
+  </div>
+  <button
+    class="btn primary"
+    (click)="dialog.set(recipeTab() ? { kind: 'recipe', item: null } : { kind: 'product', item: null })"
+  >
+    <cc-icon name="plus" />Add {{ service.tab() }}
+  </button>
+</header>
+<div class="catalog-tabs" aria-label="Food library">
+  <button [class.selected]="!recipeTab()" [attr.aria-pressed]="!recipeTab()" (click)="switchTab('product')">
+    <cc-icon name="database" />Products
+    @if (service.counts().value; as count) {
+      <span>({{ count.products }})</span>
+    }
+  </button>
+  <button [class.selected]="recipeTab()" [attr.aria-pressed]="recipeTab()" (click)="switchTab('recipe')">
+    <cc-icon name="chef-hat" />Recipes
+    @if (service.counts().value; as count) {
+      <span>({{ count.recipes }})</span>
+    }
+  </button>
+</div>
+<form [formGroup]="filters" class="filters" (submit)="$event.preventDefault()">
+  <div class="filter-row">
+    <div class="search-box">
+      <cc-icon name="search" [size]="18" /><input
+        type="search"
+        formControlName="search"
+        [attr.aria-label]="'Search ' + service.tab() + 's'"
+        [placeholder]="'Search for a ' + service.tab() + '…'"
+      />
+    </div>
+    <select aria-label="Filter by category" formControlName="category">
+      <option value="">All categories</option>
+      @for (c of categories(); track c) {
+        <option [value]="c">{{ c }}</option>
+      }
+    </select>
+    <select aria-label="Filter by visibility" formControlName="visibility">
+      <option value="">All visibility</option>
+      <option>Public</option>
+      <option>Private</option>
+    </select>
+    <button
+      class="btn"
+      type="button"
+      [class.soft]="advanced()"
+      [attr.aria-expanded]="advanced()"
+      (click)="advanced.set(!advanced())"
+    >
+      <cc-icon name="sliders-horizontal" [size]="17" />Filters
+    </button>
+  </div>
+  @if (advanced()) {
+    <div class="extra-filters card">
+      <label class="field"
+        >Status<select formControlName="status">
+          <option value="">All statuses</option>
+          <option>Active</option>
+          <option>Archived</option>
+        </select></label
+      >
+      <label class="field"
+        >Minimum kcal<input type="number" min="0" formControlName="minKcal" placeholder="Any"
+      /></label>
+      <label class="field"
+        >Maximum kcal<input type="number" min="0" formControlName="maxKcal" placeholder="Any"
+      /></label>
+      <label class="field"
+        >Minimum protein (g)<input type="number" min="0" formControlName="minProtein" placeholder="Any"
+      /></label>
+      <button class="btn small" type="button" (click)="filters.reset()">Reset filters</button>
+    </div>
+  }
+  @if (filters.invalid) {
+    <p role="alert" class="form-error">
+      Use non-negative numbers and a maximum at least as large as the minimum. The previous filters are still
+      applied.
+    </p>
+  }
+</form>
+@if (service.rows().value; as page) {
+  <section class="card table-card">
+    <div class="scroller">
+      <table>
+        <caption class="sr-only">
+          {{
+            recipeTab() ? 'Recipe nutrition per serving' : 'Product nutrition per 100 grams'
+          }}
+        </caption>
+        <thead>
+          <tr>
+            @for (col of columns(); track col.key) {
+              <th
+                [attr.aria-sort]="
+                  service.query().sort === col.key
+                    ? service.query().direction === 'asc'
+                      ? 'ascending'
+                      : 'descending'
+                    : null
+                "
+              >
+                <button (click)="service.sort(col.key)">
+                  {{ col.label }}<cc-icon name="arrow-up-down" [size]="12" />
+                </button>
+                @if (col.key === 'protein' || col.key === 'carbs' || col.key === 'fat') {
+                  <small class="col-unit">g / {{ recipeTab() ? 'serving' : '100 g' }}</small>
+                }
+              </th>
+            }
+            <th class="right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of page.items; track row.id) {
+            <tr>
+              <td>
+                <button class="food-name" (click)="openItem(row)">{{ row.name }}</button>
+                @if ('brand' in row && row.brand) {
+                  <small class="subline">{{ row.brand }}</small>
+                }
+                @if (row.status === 'Archived') {
+                  <small class="subline">Archived</small>
+                }
+              </td>
+              <td>
+                <span [class]="'badge ' + category(row.category)[1]"
+                  ><cc-icon [name]="category(row.category)[0]" [size]="15" />{{ row.category }}</span
+                >
+              </td>
+              @if ('servings' in row) {
+                <td class="num">{{ row.servings }}</td>
+              }
+              <td class="num">{{ fmt(row.nutrition.kcal) }}</td>
+              <td class="num">{{ fmt(row.nutrition.protein, 1) }} g</td>
+              <td class="num">{{ fmt(row.nutrition.carbs, 1) }} g</td>
+              <td class="num">{{ fmt(row.nutrition.fat, 1) }} g</td>
+              <td>
+                <span [class]="'badge ' + (row.visibility === 'Public' ? 'green' : 'purple')"
+                  ><cc-icon [name]="row.visibility === 'Public' ? 'globe' : 'lock-keyhole'" [size]="14" />{{
+                    row.visibility
+                  }}</span
+                >
+              </td>
+              <td class="right">
+                <button
+                  class="icon-btn"
+                  [attr.aria-label]="'Actions for ' + row.name"
+                  (click)="dialog.set({ kind: 'actions', item: row })"
+                >
+                  <cc-icon name="ellipsis-vertical" />
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td [attr.colspan]="columns().length + 1">
+                <div class="empty">No {{ service.tab() }}s match your filters.</div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <cc-pager
+      [page]="page.page"
+      [size]="page.size"
+      [total]="page.total"
+      [noun]="service.tab() + 's'"
+      (selected)="service.changeQuery({ page: $event })"
+    />
+  </section>
+} @else {
+  <cc-page-state [error]="service.rows().error" />
+}
+@if (dialog(); as d) {
+  @switch (d.kind) {
+    @case ('product') {
+      <cc-product-editor [product]="d.item" (closed)="dialog.set(null)" />
+    }
+    @case ('recipe') {
+      <cc-recipe-editor [recipe]="d.item" (closed)="dialog.set(null)" />
+    }
+    @case ('actions') {
+      <cc-modal [title]="d.item.name" icon="layers" [narrow]="true" (dismiss)="dialog.set(null)">
+        <div class="stack-sm">
+          @if ('servings' in d.item) {
+            <button class="btn" (click)="openItem(d.item)"><cc-icon name="eye" />View ingredients</button>
+          }
+          <button class="btn" (click)="edit(d.item)">
+            <cc-icon name="pencil" />Edit {{ service.tab() }}
+          </button>
+          <button class="btn" (click)="status(d.item)">
+            <cc-icon [name]="d.item.status === 'Active' ? 'archive' : 'archive-restore'" />{{
+              d.item.status === 'Active' ? 'Archive' : 'Restore'
+            }}
+            {{ service.tab() }}
+          </button>
+        </div></cc-modal
+      >
+    }
+    @case ('ingredients') {
+      <cc-modal
+        [title]="d.item.name"
+        icon="chef-hat"
+        [description]="d.item.servings + ' serving(s) · ' + fmt(d.item.nutrition.kcal) + ' kcal per serving'"
+        (dismiss)="dialog.set(null)"
+      >
+        <h3>Ingredients</h3>
+        @for (part of d.item.parts; track part.productId) {
+          <div class="preview-row">
+            <span
+              >{{ part.product.name }}
+              @if (part.product.status === 'Archived') {
+                <small class="muted">(archived)</small>
+              }</span
+            ><strong>{{ fmt(part.grams, 1) }} g</strong>
+          </div>
+        }
+        <footer class="dialog-actions">
+          <button class="btn" (click)="dialog.set(null)">Close</button
+          ><button class="btn primary" (click)="edit(d.item)">Edit recipe</button>
+        </footer></cc-modal
+      >
+    }
+  }
+}

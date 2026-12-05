@@ -1,0 +1,147 @@
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  height: 41px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 540;
+}
+.source cc-icon {
+  color: var(--accent);
+}
+.dashboard {
+  gap: clamp(14px, 1.55vw, 24px);
+}
+.middle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(14px, 1.55vw, 24px);
+}
+.macro-list {
+  display: grid;
+  gap: 15px;
+}
+.macro-label,
+.macro-meter {
+  display: grid;
+  align-items: center;
+}
+.macro-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-right: 45px;
+  font-size: 0.92rem;
+}
+.macro-label strong {
+  font-weight: 620;
+}
+.macro-label span {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.macro-meter {
+  gap: 10px;
+  grid-template-columns: 1fr 36px;
+  margin-top: 4px;
+}
+.macro-meter b {
+  font-size: 0.78rem;
+  background: none;
+  text-align: right;
+}
+.energy-panel .panel-head {
+  margin-bottom: 19px;
+}
+.energy-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.energy-row + .energy-row {
+  margin-top: 9px;
+}
+.energy-row .icon-tile {
+  width: 37px;
+  height: 37px;
+  border-radius: 10px;
+}
+.energy-row strong {
+  font-size: 0.91rem;
+  font-weight: 580;
+}
+.energy-row b {
+  margin-left: auto;
+  font-size: 1.12rem;
+  white-space: nowrap;
+  letter-spacing: -0.03em;
+}
+.energy-row small {
+  font-size: 0.82em;
+  font-weight: 520;
+}
+.legend,
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend {
+  gap: 14px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--green-bar);
+}
+.legend span + span i {
+  background: var(--red-bar);
+}
+@media (min-width: 1200px) {
+  .macro-list {
+    gap: 19px;
+  }
+  .macro-label {
+    font-size: 1.08rem;
+  }
+  .macro-label span {
+    font-size: 0.98rem;
+  }
+  .macro-meter b {
+    font-size: 0.88rem;
+  }
+  .energy-row {
+    padding-block: 14px;
+  }
+  .energy-row strong {
+    font-size: 1.02rem;
+  }
+  .energy-row b {
+    font-size: 1.28rem;
+  }
+}
+@media (max-width: 900px) {
+  .middle {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 450px) {
+  .source {
+    height: 33px;
+    font-size: 0.72rem;
+  }
+  .page-head .actions {
+    gap: 8px;
+  }
+}

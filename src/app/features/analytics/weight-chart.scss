@@ -1,0 +1,115 @@
+.weight-chart {
+  display: grid;
+  grid-template-columns: 15px 1fr;
+  gap: 41px;
+  margin: 35px 20px 10px 0;
+  padding-bottom: 20px;
+}
+.ylabel {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.plot {
+  height: clamp(155px, 17vh, 230px);
+  position: relative;
+}
+.hgrid,
+.vgrid,
+.plot svg {
+  position: absolute;
+}
+.hgrid {
+  width: 100%;
+  border-top: 1px solid var(--line);
+}
+.hgrid span {
+  position: absolute;
+  right: calc(100% + 6px);
+  transform: translateY(-53%);
+  font-size: 0.71rem;
+  color: var(--muted);
+}
+.vgrid {
+  height: 100%;
+  border-left: 1px solid var(--line);
+}
+.vgrid small {
+  position: absolute;
+  white-space: nowrap;
+  top: calc(100% + 8px);
+  transform: translateX(-50%);
+  font-size: 0.71rem;
+  color: var(--muted);
+}
+.plot svg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.weight-line,
+.trend-line {
+  fill: none;
+}
+.weight-line {
+  stroke: var(--accent-bright);
+  stroke-width: 2.8px;
+  stroke-linejoin: round;
+}
+.trend-line {
+  stroke: var(--muted);
+  stroke-width: 1.8px;
+  stroke-dasharray: 6 5;
+}
+.point {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 0;
+  background: transparent;
+  padding: 0;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+}
+.point::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-bright);
+  background: var(--surface);
+}
+.point.selected::after {
+  background: var(--accent-bright);
+}
+.point-label {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 10px));
+  white-space: nowrap;
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 650;
+}
+.point-label.first {
+  transform: translate(0, calc(-100% - 10px));
+}
+.point-label.last {
+  transform: translate(-100%, calc(-100% - 10px));
+}
+@media (max-width: 500px) {
+  .ylabel {
+    display: none;
+  }
+  .weight-chart {
+    grid-template-columns: 1fr;
+    margin-left: 34px;
+  }
+}
